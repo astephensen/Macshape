@@ -1,5 +1,21 @@
 {
-  "fill" : "automatic",
+  "fill-specializations" : [
+    {
+      "value" : {
+        "solid" : "display-p3:0.49020,0.74118,0.37647,1.00000"
+      }
+    },
+    {
+      "appearance" : "light",
+      "value" : {
+        "solid" : "display-p3:0.49020,0.74118,0.37647,1.00000"
+      }
+    },
+    {
+      "appearance" : "dark",
+      "value" : "system-dark"
+    }
+  ],
   "groups" : [
     {
       "blur-material" : null,
@@ -8,7 +24,7 @@
           "fill-specializations" : [
             {
               "value" : {
-                "solid" : "display-p3:0.30457,0.34025,0.38299,1.00000"
+                "solid" : "display-p3:0.21663,0.24313,0.27531,1.00000"
               }
             },
             {
@@ -29,18 +45,41 @@
           }
         }
       ],
+      "lighting" : "individual",
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
       },
+      "specular" : true,
       "translucency" : {
         "enabled" : false,
         "value" : 0.5
       }
     },
     {
+      "blur-material" : null,
+      "hidden" : false,
       "layers" : [
         {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.39216,0.73725,0.30980,1.00000"
+              }
+            },
+            {
+              "appearance" : "light",
+              "value" : {
+                "solid" : "gray:0.94876,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.39216,0.73725,0.30980,1.00000"
+              }
+            }
+          ],
           "glass" : true,
           "image-name" : "1 - Outer 2.svg",
           "name" : "1 - Outer 2",
@@ -57,8 +96,9 @@
         "kind" : "neutral",
         "opacity" : 0.5
       },
+      "specular" : true,
       "translucency" : {
-        "enabled" : false,
+        "enabled" : true,
         "value" : 0.5
       }
     }
