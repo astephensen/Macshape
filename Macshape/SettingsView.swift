@@ -12,6 +12,7 @@ struct SettingsView: View {
   @AppStorage("automaticDownloads") private var automaticDownloads = false
   @AppStorage("downloadFolderPath") private var downloadFolderPath = ""
   @State private var password = ""
+  @State private var showingAutoLoginHelp = false
 
   private var downloadFolderURL: URL {
     if downloadFolderPath.isEmpty {
@@ -28,7 +29,7 @@ struct SettingsView: View {
     Form {
       Section {
         Toggle("Enable Auto Login", isOn: $autoLoginEnabled)
-        
+
         TextField("Email", text: $email)
           .textContentType(.emailAddress)
           .disabled(!autoLoginEnabled)
@@ -42,7 +43,22 @@ struct SettingsView: View {
             }
           }
       } header: {
-        Text("Auto Login")
+        HStack {
+          Text("Auto Login")
+          Button {
+            showingAutoLoginHelp.toggle()
+          } label: {
+            Image(systemName: "questionmark.circle")
+              .foregroundStyle(.secondary)
+          }
+          .focusable(false)
+          .buttonStyle(.plain)
+          .popover(isPresented: $showingAutoLoginHelp) {
+            Text("When enabled, Macshape will automatically fill in your Onshape credentials on the sign-in page.")
+              .padding()
+              .frame(width: 250)
+          }
+        }
       } footer: {
         Text("Your password is stored securely in the macOS Keychain.")
       }
