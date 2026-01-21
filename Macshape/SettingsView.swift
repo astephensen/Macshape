@@ -27,10 +27,8 @@ struct SettingsView: View {
   var body: some View {
     Form {
       Section {
-        Toggle("Enable Auto-Login", isOn: $autoLoginEnabled)
-      }
-
-      Section {
+        Toggle("Enable Auto Login", isOn: $autoLoginEnabled)
+        
         TextField("Email", text: $email)
           .textContentType(.emailAddress)
           .disabled(!autoLoginEnabled)
@@ -44,7 +42,7 @@ struct SettingsView: View {
             }
           }
       } header: {
-        Text("Onshape Credentials")
+        Text("Auto Login")
       } footer: {
         Text("Your password is stored securely in the macOS Keychain.")
       }
