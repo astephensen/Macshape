@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024px" height="1024px" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>1 - Outer</title>
+    <defs>
+        <path d="M0,0 L1024,0 L1024,1024 L0,1024 L0,0 Z" id="path-1"></path>
+    </defs>
+    <g id="1---Outer" stroke="none" fill="none" xlink:href="#path-1" fill-rule="nonzero">
+        <path d="M511.628141,66 L660,152.445019 L269.688442,384.305304 L269.688442,584 L128,500.905563 L128,290.489004 L511.628141,66 Z M898,735.814542 L750.302041,824 L750.302041,382.404636 L572,276.849315 L721.693878,190 L898,292.883035 L898,735.814542 Z M128,737.615917 L128,574 L512.033333,793.044983 L688.661905,687.529412 L690,857.155709 L516.047619,960 L128,737.615917 Z" id="Shape" fill="#64BC4F"></path>
+    </g>
+</svg>

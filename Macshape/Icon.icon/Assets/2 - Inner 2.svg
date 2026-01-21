@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024px" height="1024px" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>2 - Inner</title>
+    <defs>
+        <path d="M0,0 L1024,0 L1024,1024 L0,1024 L0,0 Z" id="path-1"></path>
+    </defs>
+    <g id="2---Inner" stroke="none" fill="none" xlink:href="#path-1" fill-rule="nonzero">
+        <path d="M334,500.44898 L398.975342,538 L398.975342,452.83965 L576,348.233236 L512.350685,308 L334.663014,413.947522 L334.663014,500.44898 L334,500.44898 Z M615.645933,374 L550,411.333333 L625.69378,455.333333 L624.354067,656 L690,618.666667 L690,416.666667 L615.645933,374 Z M584,679.667925 L584,606.45283 L508.468421,650.784906 L330,546 L330,619.215094 L509.136842,724 L584,679.667925 Z" id="Shape" fill="#3B4550"></path>
+    </g>
+</svg>
