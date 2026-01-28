@@ -135,6 +135,7 @@ struct ContentView: View {
         .help("Go Forward")
       }
     }
+    .navigationTitle(viewModel.title)
     .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
     .focusedSceneValue(\.reloadAction, viewModel.reload)
   }

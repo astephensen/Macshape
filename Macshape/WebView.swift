@@ -13,7 +13,19 @@ import WebKit
 class WebViewModel: ObservableObject {
   @Published var canGoBack = false
   @Published var canGoForward = false
-  weak var webView: WKWebView?
+  @Published var title: String = ""
+
+  private var titleObservation: NSKeyValueObservation?
+
+  weak var webView: WKWebView? {
+    didSet {
+      titleObservation = webView?.observe(\.title, options: [.new]) { [weak self] webView, _ in
+        DispatchQueue.main.async {
+          self?.title = webView.title ?? ""
+        }
+      }
+    }
+  }
 
   func goBack() { webView?.goBack() }
   func goForward() { webView?.goForward() }
@@ -119,17 +131,19 @@ private extension NSEvent {
 
 // MARK: - Coordinator
 
-class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
-  private let viewModel: WebViewModel
-  private let downloadDelegate = DownloadDelegate()
-  private var hasAttemptedAutoLogin = false
+class WebViewCoordinator: NSObject {
+  fileprivate let viewModel: WebViewModel
+  fileprivate let downloadDelegate = DownloadDelegate()
+  fileprivate var hasAttemptedAutoLogin = false
 
   init(_ viewModel: WebViewModel) {
     self.viewModel = viewModel
   }
+}
 
-  // MARK: Navigation Delegate
+// MARK: - WKNavigationDelegate
 
+extension WebViewCoordinator: WKNavigationDelegate {
   func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
     updateNavigationState(webView)
     hasAttemptedAutoLogin = false
@@ -164,23 +178,6 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
     download.delegate = downloadDelegate
   }
 
-  // MARK: UI Delegate
-
-  func webView(
-    _ webView: WKWebView,
-    createWebViewWith configuration: WKWebViewConfiguration,
-    for navigationAction: WKNavigationAction,
-    windowFeatures: WKWindowFeatures
-  ) -> WKWebView? {
-    // Open target="_blank" links in current view
-    if navigationAction.targetFrame == nil {
-      webView.load(navigationAction.request)
-    }
-    return nil
-  }
-
-  // MARK: Private Methods
-
   private func updateNavigationState(_ webView: WKWebView) {
     viewModel.canGoBack = webView.canGoBack
     viewModel.canGoForward = webView.canGoForward
@@ -189,10 +186,75 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
   private func injectCustomStyles(_ webView: WKWebView) {
     webView.evaluateJavaScript(Scripts.injectStyles, completionHandler: nil)
   }
+}
 
-  // MARK: Auto-Login
+// MARK: - WKUIDelegate
 
-  private func attemptAutoLogin(_ webView: WKWebView) {
+extension WebViewCoordinator: WKUIDelegate {
+  func webView(
+    _ webView: WKWebView,
+    createWebViewWith configuration: WKWebViewConfiguration,
+    for navigationAction: WKNavigationAction,
+    windowFeatures: WKWindowFeatures
+  ) -> WKWebView? {
+    if navigationAction.targetFrame == nil {
+      webView.load(navigationAction.request)
+    }
+    return nil
+  }
+
+  func webView(
+    _ webView: WKWebView,
+    runJavaScriptAlertPanelWithMessage message: String,
+    initiatedByFrame frame: WKFrameInfo,
+    completionHandler: @escaping () -> Void
+  ) {
+    let alert = NSAlert()
+    alert.messageText = message
+    alert.addButton(withTitle: "OK")
+    alert.runModal()
+    completionHandler()
+  }
+
+  func webView(
+    _ webView: WKWebView,
+    runJavaScriptConfirmPanelWithMessage message: String,
+    initiatedByFrame frame: WKFrameInfo,
+    completionHandler: @escaping (Bool) -> Void
+  ) {
+    let alert = NSAlert()
+    alert.messageText = message
+    alert.addButton(withTitle: "OK")
+    alert.addButton(withTitle: "Cancel")
+    let response = alert.runModal()
+    completionHandler(response == .alertFirstButtonReturn)
+  }
+
+  func webView(
+    _ webView: WKWebView,
+    runJavaScriptTextInputPanelWithPrompt prompt: String,
+    defaultText: String?,
+    initiatedByFrame frame: WKFrameInfo,
+    completionHandler: @escaping (String?) -> Void
+  ) {
+    let alert = NSAlert()
+    alert.messageText = prompt
+    alert.addButton(withTitle: "OK")
+    alert.addButton(withTitle: "Cancel")
+
+    let textField = NSTextField(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
+    textField.stringValue = defaultText ?? ""
+    alert.accessoryView = textField
+
+    let response = alert.runModal()
+    completionHandler(response == .alertFirstButtonReturn ? textField.stringValue : nil)
+  }
+}
+
+// MARK: - Auto-Login
+
+private extension WebViewCoordinator {
+  func attemptAutoLogin(_ webView: WKWebView) {
     guard UserDefaults.standard.bool(forKey: "autoLoginEnabled"),
           let email = UserDefaults.standard.string(forKey: "onshapeEmail"), !email.isEmpty,
           let password = KeychainHelper.retrieve(for: "onshapePassword"), !password.isEmpty,
@@ -206,7 +268,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
     fillEmail(webView, email: escapedEmail, password: escapedPassword)
   }
 
-  private func fillEmail(_ webView: WKWebView, email: String, password: String, attempt: Int = 0) {
+  func fillEmail(_ webView: WKWebView, email: String, password: String, attempt: Int = 0) {
     let script = Scripts.fillField(
       selector: "input[name=\"username\"]",
       value: email,
@@ -228,7 +290,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
     }
   }
 
-  private func fillPassword(_ webView: WKWebView, password: String, attempt: Int = 0) {
+  func fillPassword(_ webView: WKWebView, password: String, attempt: Int = 0) {
     let script = Scripts.fillField(
       selector: "input[name=\"password\"]",
       value: password,
@@ -247,17 +309,19 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
 
 // MARK: - Download Delegate
 
-class DownloadDelegate: NSObject, WKDownloadDelegate, UNUserNotificationCenterDelegate {
-  private var downloadLocation: URL?
-  private var wasAutomaticDownload = false
+class DownloadDelegate: NSObject {
+  fileprivate var downloadLocation: URL?
+  fileprivate var wasAutomaticDownload = false
 
   override init() {
     super.init()
     UNUserNotificationCenter.current().delegate = self
   }
+}
 
-  // MARK: UNUserNotificationCenterDelegate
+// MARK: - UNUserNotificationCenterDelegate
 
+extension DownloadDelegate: UNUserNotificationCenterDelegate {
   func userNotificationCenter(
     _ center: UNUserNotificationCenter,
     willPresent notification: UNNotification,
@@ -265,9 +329,11 @@ class DownloadDelegate: NSObject, WKDownloadDelegate, UNUserNotificationCenterDe
   ) {
     completionHandler([.banner, .sound])
   }
+}
 
-  // MARK: WKDownloadDelegate
+// MARK: - WKDownloadDelegate
 
+extension DownloadDelegate: WKDownloadDelegate {
   func download(
     _ download: WKDownload,
     decideDestinationUsing response: URLResponse,
@@ -310,17 +376,19 @@ class DownloadDelegate: NSObject, WKDownloadDelegate, UNUserNotificationCenterDe
       alert.runModal()
     }
   }
+}
 
-  // MARK: Private Methods
+// MARK: - Download Helpers
 
-  private func downloadFolderURL(from defaults: UserDefaults) -> URL {
+private extension DownloadDelegate {
+  func downloadFolderURL(from defaults: UserDefaults) -> URL {
     if let path = defaults.string(forKey: "downloadFolderPath"), !path.isEmpty {
       return URL(fileURLWithPath: path)
     }
     return FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first!
   }
 
-  private func showSavePanel(suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+  func showSavePanel(suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
     let panel = NSSavePanel()
     panel.nameFieldStringValue = suggestedFilename
     panel.canCreateDirectories = true
@@ -336,7 +404,7 @@ class DownloadDelegate: NSObject, WKDownloadDelegate, UNUserNotificationCenterDe
     }
   }
 
-  private func showDownloadNotification(for url: URL) {
+  func showDownloadNotification(for url: URL) {
     let center = UNUserNotificationCenter.current()
 
     center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
